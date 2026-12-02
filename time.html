@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>منظم وقت الدراسة والمذاكرة</title>
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --primary-hover: #4338ca;
+            --bg: #f3f4f6;
+            --card: #ffffff;
+            --text: #1f2937;
+            --muted: #6b7280;
+            --success: #10b981;
+            --danger: #ef4444;
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            display: flex;
+            justify-content: center;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 600px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .header {
+            text-align: center;
+            padding: 15px;
+            background: var(--card);
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        .header h1 {
+            color: var(--primary);
+            font-size: 1.6rem;
+        }
+
+        .card {
+            background: var(--card);
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Timer Styles */
+        .timer-section {
+            text-align: center;
+        }
+
+        .mode-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .mode-btn {
+            padding: 8px 16px;
+            border: 1px solid var(--primary);
+            background: transparent;
+            color: var(--primary);
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.2s;
+        }
+
+        .mode-btn.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        .time-display {
+            font-size: 4rem;
+            font-weight: bold;
+            margin: 15px 0;
+            color: var(--text);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .timer-controls {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: bold;
+            color: white;
+            transition: 0.2s;
+        }
+
+        .btn-start { background-color: var(--success); }
+        .btn-start:hover { opacity: 0.9; }
+        .btn-pause { background-color: #f59e0b; }
+        .btn-reset { background-color: var(--muted); }
+
+        /* Todo Styles */
+        .task-input-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+
+        input, select {
+            padding: 10px;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            outline: none;
+        }
+
+        input[type="text"] {
+            flex: 1;
+            min-width: 180px;
+        }
+
+        .btn-add {
+            background-color: var(--primary);
+        }
+
+        .btn-add:hover {
+            background-color: var(--primary-hover);
+        }
+
+        .task-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .task-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px;
+            background: #f9fafb;
+            border-radius: 8px;
+            border-right: 4px solid var(--primary);
+        }
+
+        .task-item.completed {
+            opacity: 0.6;
+            border-right-color: var(--success);
+        }
+
+        .task-item.completed .task-title {
+            text-decoration: line-through;
+        }
+
+        .task-info {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .task-subject {
+            font-size: 0.8rem;
+            color: var(--primary);
+            font-weight: bold;
+        }
+
+        .task-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .action-btn {
+            border: none;
+            background: none;
+            cursor: pointer;
+            font-size: 1.1rem;
+            padding: 4px;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid #e5e7eb;
+            font-size: 0.9rem;
+            color: var(--muted);
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <h1>📚 منظم وقت الدراسة والمذاكرة</h1>
+        <p style="color: var(--muted); font-size: 0.9rem; margin-top: 5px;">نظّم مهامك وركز باستخدام تقنية بومودورو</p>
+    </div>
+
+    <!-- قسم المؤقت -->
+    <div class="card timer-section">
+        <div class="mode-buttons">
+            <button class="mode-btn active" onclick="setMode(25, this)">مذاكرة (25 د)</button>
+            <button class="mode-btn" onclick="setMode(5, this)">راحة قصيرة (5 د)</button>
+            <button class="mode-btn" onclick="setMode(15, this)">راحة طويلة (15 د)</button>
+        </div>
+        <div class="time-display" id="timer">25:00</div>
+        <div class="timer-controls">
+            <button class="btn btn-start" onclick="startTimer()">ابدأ</button>
+            <button class="btn btn-pause" onclick="pauseTimer()">إيقاف مؤقت</button>
+            <button class="btn btn-reset" onclick="resetTimer()">إعادة ضبط</button>
+        </div>
+    </div>
+
+    <!-- قسم جدول المذاكرة -->
+    <div class="card">
+        <h2 style="margin-bottom: 15px; font-size: 1.2rem;">📝 قائمة مهام المذاكرة</h2>
+        <div class="task-input-group">
+            <select id="subjectSelect">
+                <option value="رياضيات">رياضيات</option>
+                <option value="فيزياء">فيزياء</option>
+                <option value="كيمياء">كيمياء</option>
+                <option value="أحياء">أحياء</option>
+                <option value="لغة عربية">لغة عربية</option>
+                <option value="لغة إنجليزية">لغة إنجليزية</option>
+                <option value="أخرى">مادة أخرى</option>
+            </select>
+            <input type="text" id="taskInput" placeholder="اكتب الدرس أو المهمة (مثال: حل تمارين الفصل الأول)...">
+            <button class="btn btn-add" onclick="addTask()">إضافة</button>
+        </div>
+
+        <ul class="task-list" id="taskList"></ul>
+
+        <div class="stats">
+            <span id="totalTasks">إجمالي المهام: 0</span>
+            <span id="completedTasks">المهام المنجزة: 0</span>
+        </div>
+    </div>
+</div>
+
+<script>
+    // --- كود المؤقت ---
+    let defaultMinutes = 25;
+    let timeLeft = defaultMinutes * 60;
+    let timerInterval = null;
+
+    function updateDisplay() {
+        const minutes = Math.floor(timeLeft / 60);
+        const seconds = timeLeft % 60;
+        document.getElementById('timer').textContent = 
+            `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+    }
+
+    function setMode(minutes, btn) {
+        pauseTimer();
+        defaultMinutes = minutes;
+        timeLeft = minutes * 60;
+        updateDisplay();
+        
+        document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+    }
+
+    function startTimer() {
+        if (timerInterval) return;
+        timerInterval = setInterval(() => {
+            if (timeLeft > 0) {
+                timeLeft--;
+                updateDisplay();
+            } else {
+                clearInterval(timerInterval);
+                timerInterval = null;
+                alert('⏰ انتهى الوقت! أحسنت، حان وقت الاستراحة أو الجلسة التالية.');
+            }
+        }, 1000);
+    }
+
+    function pauseTimer() {
+        clearInterval(timerInterval);
+        timerInterval = null;
+    }
+
+    function resetTimer() {
+        pauseTimer();
+        timeLeft = defaultMinutes * 60;
+        updateDisplay();
+    }
+
+    // --- كود إدارة المهام ---
+    let tasks = JSON.parse(localStorage.getItem('studyTasks')) || [];
+
+    function saveTasks() {
+        localStorage.setItem('studyTasks', JSON.stringify(tasks));
+        renderTasks();
+    }
+
+    function addTask() {
+        const input = document.getElementById('taskInput');
+        const subject = document.getElementById('subjectSelect').value;
+        const text = input.value.trim();
+
+        if (!text) return;
+
+        tasks.push({
+            id: Date.now(),
+            subject: subject,
+            text: text,
+            completed: false
+        });
+
+        input.value = '';
+        saveTasks();
+    }
+
+    function toggleTask(id) {
+        tasks = tasks.map(t => t.id === id ? { ...t, completed: !t.completed } : t);
+        saveTasks();
+    }
+
+    function deleteTask(id) {
+        tasks = tasks.filter(t => t.id !== id);
+        saveTasks();
+    }
+
+    function renderTasks() {
+        const list = document.getElementById('taskList');
+        list.innerHTML = '';
+
+        tasks.forEach(task => {
+            const li = document.createElement('li');
+            li.className = `task-item ${task.completed ? 'completed' : ''}`;
+            li.innerHTML = `
+                <div class="task-info">
+                    <span class="task-subject">${task.subject}</span>
+                    <span class="task-title">${task.text}</span>
+                </div>
+                <div class="task-actions">
+                    <button class="action-btn" title="إنجاز" onclick="toggleTask(${task.id})">✅</button>
+                    <button class="action-btn" title="حذف" onclick="deleteTask(${task.id})">🗑️</button>
+                </div>
+            `;
+            list.appendChild(li);
+        });
+
+        document.getElementById('totalTasks').textContent = `إجمالي المهام: ${tasks.length}`;
+        const completedCount = tasks.filter(t => t.completed).length;
+        document.getElementById('completedTasks').textContent = `المهام المنجزة: ${completedCount}`;
+    }
+
+    document.getElementById('taskInput').addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') addTask();
+    });
+
+    renderTasks();
+</script>
+
+</body>
+</html>
