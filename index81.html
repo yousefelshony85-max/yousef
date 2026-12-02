@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CRITICAL ALERT - You5ef</title>
+<style>
+  body { background: #030504; color: #00ff66; font-family: monospace; text-align: center; padding: 12px; border: 4px solid #ff0000; margin: 0; overflow-x: hidden; }
+  .shake { animation: shake 0.15s infinite; background: #220000; }
+  @keyframes shake { 0% { transform: translate(3px, 2px); } 50% { transform: translate(-3px, -2px); } 100% { transform: translate(2px, -3px); } }
+  .alert { background: #400000; border: 2px solid #ff1a1a; padding: 10px; color: #ff2a2a; font-size: 20px; font-weight: bold; animation: blink 0.5s infinite; }
+  @keyframes blink { 50% { opacity: 0.2; } }
+  .hacker { white-space: pre; direction: ltr; font-weight: bold; font-size: 12px; margin: 10px 0; color: #00ff88; }
+  .eyes { color: #ff0000; text-shadow: 0 0 12px #ff0000; font-size: 15px; }
+  .term { background: #000; border: 1px solid #ff2a2a; padding: 8px; text-align: left; direction: ltr; font-size: 11px; height: 85px; overflow: hidden; color: #ff4d4d; margin: 10px 0; }
+  #count { font-size: 40px; color: #ff1a1a; font-weight: bold; text-shadow: 0 0 15px #ff0000; }
+  .name { white-space: pre; direction: ltr; font-weight: bold; color: #00ff88; font-size: 10px; margin: 8px 0; }
+  #lock { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #900000; color: #fff; z-index: 99; flex-direction: column; justify-content: center; align-items: center; }
+</style>
+</head>
+<body id="b" onclick="beep(600, 0.1)">
+
+  <div class="alert">☠ تم اختراق جهازك بالكامل ☠</div>
+
+  <div class="hacker">
+        .---.
+      .'01010'.
+     /101010101\
+
+    |01 <span class="eyes">[◉] [◉]</span> 10|
+    |10101010101|
+     \010101010/
+    .-'1010101'-.
+  </div>
+
+  <div class="term" id="term">> Connecting to device...<br>> Access Granted: ROOT</div>
+
+  <div style="color: #fff; font-weight: bold;">جاري رفع الصور والمحادثات إلى سيرفر You5ef خلال:</div>
+  <div id="count">10</div>
+
+  <div class="name">
+1   1  000  1   1 55555 00000 11111
+ 1 1  0   0 1   1 5     0     1    
+  1   0   0 1   1 5555  0000  1111 
+  1   0   0 1   1     5 0     1    
+  1    000   111  5555  00000 1    
+  </div>
+  <div style="color: #ff2a2a; font-weight: bold;">[ HACKED BY You5ef ]</div>
+
+  <div id="lock">
+    <h1 style="font-size: 42px; margin: 10px;">SYSTEM LOCKED 🔒</h1>
+    <h2>تم الاستيلاء على الجهاز بواسطة You5ef</h2>
+    <p style="margin-top: 30px; font-size: 13px; color: #ffcccc;">*Thanks I am Hacking😈*</p>
+  </div>
+
+<script>
+  let sec = 10, ctx = null;
+  const logs = ["> Extracting WhatsApp chats...", "> Copying Gallery Photos...", "> Bypassing Firewall...", "> Uploading to You5ef Server...", "> Locking Device..."];
+  
+  function beep(freq, dur) {
+    if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
+    let o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = "sawtooth"; o.frequency.value = freq;
+    g.gain.setValueAtTime(0.1, ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
+    o.connect(g); g.connect(ctx.destination); o.start(); o.stop(ctx.currentTime + dur);
+  }
+
+  let timer = setInterval(() => {
+    sec--;
+    document.getElementById("count").innerText = sec;
+    if (logs[9 - sec]) document.getElementById("term").innerHTML += "<br>" + logs[9 - sec];
+    beep(400 + (10 - sec) * 60, 0.15);
+    if (sec <= 4) document.getElementById("b").classList.add("shake");
+    if (sec <= 0) {
+      clearInterval(timer);
+      if (navigator.vibrate) navigator.vibrate([500, 200, 500]);
+      beep(150, 0.8);
+      document.getElementById("lock").style.display = "flex";
+    }
+  }, 1000);
+</script>
+</body>
+</html>
