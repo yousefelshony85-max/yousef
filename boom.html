@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>yousef-gaming | القنبلة الموقوتة أونلاين</title>
+<script src="https://unpkg.com"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',Tahoma,sans-serif}
+body{background:radial-gradient(circle at top,#450a0a,#0f172a);color:#f8fafc;min-height:100vh;display:flex;justify-content:center;align-items:center;padding:15px}
+.box{width:100%;max-width:440px;background:#1e293b;border-radius:24px;padding:24px;box-shadow:0 20px 40px rgba(0,0,0,.6);border:1px solid #334155;text-align:center}
+h1{font-size:2rem;background:linear-gradient(to right,#f87171,#fbbf24);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:4px}
+.sub{color:#94a3b8;font-size:.85rem;margin-bottom:18px}
+.scr{display:none}.scr.active{display:block}
+input{width:100%;padding:14px;border-radius:12px;border:2px solid #334155;background:#0f172a;color:#fff;font-size:1.1rem;text-align:center;margin-bottom:12px;outline:none}
+input:focus{border-color:#f87171}
+.btn{width:100%;padding:14px;border:none;border-radius:12px;font-size:1rem;font-weight:bold;color:#fff;cursor:pointer;margin-bottom:8px}
+.btn-p{background:linear-gradient(135deg,#dc2626,#f59e0b)}
+.btn-s{background:#334155}
+.code-box{background:#0f172a;border:2px dashed #f87171;padding:14px;border-radius:15px;margin:15px 0;font-size:2.2rem;font-weight:bold;letter-spacing:5px;color:#fbbf24}
+.bomb-area{background:#0f172a;border-radius:20px;padding:20px;margin:15px 0;border:2px solid #334155;position:relative}
+.bomb-icon{font-size:4.5rem;display:inline-block;animation:shake .4s infinite}
+@keyframes shake{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}
+.letter-badge{font-size:2rem;font-weight:bold;color:#fbbf24;margin:10px 0}
+.timer{font-size:1.4rem;font-weight:bold;color:#f87171}
+.used-words{font-size:.8rem;color:#94a3b8;margin-top:10px;min-height:20px}
+.scores{display:flex;justify-content:space-between;background:#0f172a;padding:10px 18px;border-radius:12px;font-weight:bold}
+</style>
+</head>
+<body>
+<div class="box">
+<h1>💣 yousef-gaming</h1>
+<p class="sub">تحدي القنبلة الموقوتة أونلاين مع صديقك</p>
+
+<div id="s1" class="scr active">
+<button class="btn btn-p" onclick="createRoom()">🚀 إنشاء غرفة جديدة</button>
+<div style="margin:10px 0;color:#64748b">— أو انضم لصديقك —</div>
+<input type="number" id="codeIn" placeholder="أدخل كود الغرفة (5 أرقام)">
+<button class="btn btn-s" onclick="joinRoom()">🔗 دخول الغرفة الآن</button>
+<p id="msg" style="color:#fbbf24;font-size:.85rem;margin-top:8px"></p>
+</div>
+
+<div id="s2" class="scr">
+<p style="color:#cbd5e1">أرسل هذا الكود لصديقك لبدء التحدي:</p>
+<div class="code-box" id="codeOut">-----</div>
+<p style="color:#fbbf24;font-size:.9rem">⏳ في انتظار دخول صديقك...</p>
+</div>
+
+<div id="s3" class="scr">
+<div class="scores">
+<span style="color:#38bdf8">أنت: <span id="sc1">0</span></span>
+<span style="color:#f43f5e">صديقك: <span id="sc2">0</span></span>
+</div>
+
+<div class="bomb-area">
+<div class="bomb-icon" id="bombIcon">💣</div>
+<div id="turnTitle" style="font-weight:bold;margin-top:8px;color:#38bdf8">القنبلة معك!</div>
+<div class="letter-badge">ابدأ بحرف: <span id="reqLetter">م</span></div>
+<div class="timer">الوقت: <span id="timeLeft">8</span> ثوانٍ</div>
+</div>
+
+<div id="inputBox">
+<input type="text" id="wordIn" placeholder="اكتب الكلمة بسرعة واضغط إرسال...">
+<button class="btn btn-p" onclick="submitWord()">🔥 مرّر القنبلة لصديقك!</button>
+</div>
+<p id="errText" style="color:#f87171;font-size:.85rem;min-height:20px"></p>
+<div class="used-words" id="lastWord">آخر كلمة: لا يوجد</div>
+<button class="btn btn-s" id="reBtn" style="display:none;margin-top:10px" onclick="startNewRound()">🔄 جولة جديدة</button>
+</div>
+</div>
+
+<script>
+const letters=['أ','ب','ت','ج','ح','خ','د','ر','ز','س','ش','ص','ط','ع','غ','ف','ق','ك','ل','م','ن','ه','و','ي'];
+let peer,conn,isHost=false,myTurn=false,curLetter='م',time=8,maxTime=8,timer=null,used=[],sc={me:0,op:0},over=false;
+const show=id=>{document.querySelectorAll('.scr').forEach(e=>e.classList.remove('active'));document.getElementById(id).classList.add('active')};
+
+function createRoom(){
+document.getElementById('msg').textContent="جاري إنشاء الغرفة...";
+const c=Math.floor(10000+Math.random()*90000).toString();
+peer=new Peer('yg-bomb-'+c);
+peer.on('open',()=>{document.getElementById('codeOut').textContent=c;show('s2')});
+peer.on('connection',cn=>{conn=cn;isHost=true;initConn()});
+peer.on('error',()=>document.getElementById('msg').textContent="تأكد من اتصالك بالإنترنت!");
+}
+
+function joinRoom(){
+const c=document.getElementById('codeIn').value.trim();
+if(c.length!==5)return alert("أدخل كود من 5 أرقام!");
+document.getElementById('msg').textContent="جاري الاتصال...";
+peer=new Peer();
+peer.on('open',()=>{conn=peer.connect('yg-bomb-'+c);isHost=false;initConn()});
+peer.on('error',()=>document.getElementById('msg').textContent="الغرفة غير موجودة!");
+}
+
+function initConn(){
+conn.on('open',()=>{
+show('s3');
+if(isHost)startNewRound();
+});
+conn.on('data',d=>{
+if(d.t==='start'){setupRound(d.letter,d.hostStarts)}
+else if(d.t==='pass'){receiveBomb(d.word,d.nextLetter,d.nextTime)}
+else if(d.t==='boom'){explode(true)}
+});
+}
+
+function randLetter(){return letters[Math.floor(Math.random()*letters.length)]}
+
+function startNewRound(){
+const l=randLetter();
+const hostStarts=Math.random()>0.5;
+conn.send({t:'start',letter:l,hostStarts});
+setupRound(l,hostStarts);
+}
+
+function setupRound(letter,hostStarts){
+over=false;used=[];maxTime=9;
+curLetter=letter;
+myTurn=isHost?hostStarts:!hostStarts;
+document.getElementById('reBtn').style.display='none';
+document.getElementById('bombIcon').textContent='💣';
+document.getElementById('lastWord').textContent='آخر كلمة: لا يوجد';
+document.getElementById('errText').textContent='';
+updateUI();
+startTimer();
+}
+
+function updateUI(){
+document.getElementById('reqLetter').textContent=curLetter;
+document.getElementById('turnTitle').textContent=myTurn?"😱 القنبلة معك! اكتب بسرعة":"⏳ القنبلة مع صديقك...";
+document.getElementById('turnTitle').style.color=myTurn?"#fbbf24":"#38bdf8";
+document.getElementById('inputBox').style.display=myTurn?'block':'none';
+if(myTurn){document.getElementById('wordIn').value='';document.getElementById('wordIn').focus()}
+}
+
+function startTimer(){
+clearInterval(timer);
+time=Math.max(4,Math.floor(maxTime));
+document.getElementById('timeLeft').textContent=time;
+timer=setInterval(()=>{
+time--;
+document.getElementById('timeLeft').textContent=time;
+if(time<=0){
+clearInterval(timer);
+if(myTurn){conn.send({t:'boom'});explode(false)}
+}
+},1000);
+}
+
+function submitWord(){
+if(!myTurn||over)return;
+const w=document.getElementById('wordIn').value.trim();
+const err=document.getElementById('errText');
+if(w.length<2){err.textContent="اكتب كلمة حقيقية من حرفين على الأقل!";return}
+const firstChar=w[0].replace(/[أإآ]/g,'أ');
+const reqChar=curLetter.replace(/[أإآ]/g,'أ');
+if(firstChar!==reqChar){err.textContent=`الكلمة يجب أن تبدأ بحرف (${curLetter})!`;return}
+if(used.includes(w)){err.textContent="هذه الكلمة قيلت من قبل! اكتب غيرها";return}
+
+err.textContent='';
+used.push(w);
+maxTime=Math.max(4,maxTime-0.4);
+const nextL=randLetter();
+conn.send({t:'pass',word:w,nextLetter:nextL,nextTime:maxTime});
+document.getElementById('lastWord').textContent=`آخر كلمة: ${w}`;
+curLetter=nextL;
+myTurn=false;
+updateUI();
+startTimer();
+}
+
+function receiveBomb(word,nextLetter,nextTime){
+used.push(word);
+document.getElementById('lastWord').textContent=`كتب صديقك: ${word}`;
+curLetter=nextLetter;
+maxTime=nextTime;
+myTurn=true;
+updateUI();
+startTimer();
+}
+
+function explode(iWon){
+clearInterval(timer);
+over=true;
+document.getElementById('bombIcon').textContent='💥';
+document.getElementById('inputBox').style.display='none';
+if(iWon){
+sc.me++;document.getElementById('sc1').textContent=sc.me;
+document.getElementById('turnTitle').textContent="🏆 انفجرت في صديقك! أنت الفائز!";
+}else{
+sc.op++;document.getElementById('sc2').textContent=sc.op;
+document.getElementById('turnTitle').textContent="💀 بوووم! انتهى وقتك وخسرت الجولة!";
+}
+if(isHost)document.getElementById('reBtn').style.display='block';
+}
+
+document.getElementById('wordIn').addEventListener('keypress',e=>{if(e.key==='Enter')submitWord()});
+</script>
+</body>
+</html>
