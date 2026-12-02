@@ -1,165 +1,448 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>yousef-gaming | القنبلة الموقوتة</title>
-<style>
-*{box-sizing:border-box;margin:0;padding:0;font-family:sans-serif}
-body{background:#0f172a;color:#fff;min-height:100vh;display:flex;justify-content:center;align-items:center;padding:15px}
-.box{width:100%;max-width:420px;background:#1e293b;border-radius:20px;padding:24px;text-align:center;border:1px solid #334155}
-h1{color:#fbbf24;margin-bottom:6px;font-size:1.8rem}
-.scr{display:none}.scr.active{display:block}
-input{width:100%;padding:14px;border-radius:12px;border:2px solid #475569;background:#0f172a;color:#fff;font-size:1.3rem;text-align:center;margin:12px 0;font-weight:bold}
-.btn{width:100%;padding:15px;border:none;border-radius:12px;font-size:1.1rem;font-weight:bold;color:#fff;background:linear-gradient(135deg,#dc2626,#f59e0b);cursor:pointer}
-.btn2{background:#334155;margin-top:8px}
-.bomb{font-size:4.5rem;margin:15px 0}
-.letter{font-size:2rem;color:#fbbf24;font-weight:bold;margin:10px 0}
-.timer{font-size:1.4rem;color:#f87171;font-weight:bold}
-.scores{display:flex;justify-content:space-between;background:#0f172a;padding:10px 16px;border-radius:10px;font-weight:bold}
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>yousef-gaming | القفز النيون</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            user-select: none;
+        }
+
+        body {
+            background-color: #090a0f;
+            color: #ffffff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 15px;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            color: #39ff14;
+            text-shadow: 0 0 15px #39ff14;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .stats {
+            display: flex;
+            gap: 30px;
+            font-size: 1.2rem;
+            margin-top: 8px;
+            color: #b8c1ec;
+        }
+
+        .stats span {
+            color: #39ff14;
+            font-weight: bold;
+        }
+
+        #game-container {
+            position: relative;
+            width: 700px;
+            max-width: 95vw;
+            height: 320px;
+            background: linear-gradient(180deg, #121629 0%, #090a0f 100%);
+            border: 3px solid #39ff14;
+            border-radius: 12px;
+            box-shadow: 0 0 25px rgba(57, 255, 20, 0.25);
+            overflow: hidden;
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+
+        #overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(9, 10, 15, 0.88);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 20px;
+        }
+
+        #overlay h2 {
+            font-size: 2rem;
+            color: #39ff14;
+            margin-bottom: 10px;
+            text-shadow: 0 0 10px #39ff14;
+        }
+
+        #overlay p {
+            color: #b8c1ec;
+            margin-bottom: 20px;
+            font-size: 1rem;
+            line-height: 1.6;
+        }
+
+        button {
+            background-color: #39ff14;
+            color: #090a0f;
+            border: none;
+            padding: 12px 32px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 0 15px rgba(57, 255, 20, 0.6);
+        }
+
+        button:hover {
+            transform: scale(1.06);
+            box-shadow: 0 0 25px rgba(57, 255, 20, 0.9);
+        }
+
+        .controls-hint {
+            margin-top: 12px;
+            font-size: 0.95rem;
+            color: #8892b0;
+        }
+    </style>
 </head>
 <body>
-<div class="box">
-<h1>💣 yousef-gaming</h1>
-<p style="color:#94a3b8;font-size:.85rem;margin-bottom:15px">تحدي القنبلة الموقوتة أونلاين</p>
 
-<div id="s1" class="scr active">
-<p>اكتب رقم الغرفة المشترك (مثل <b>2121</b>):</p>
-<input type="number" id="codeIn" value="2121">
-<button class="btn" id="enterBtn">🚀 دخول الغرفة الآن</button>
-<p id="msg" style="color:#fbbf24;margin-top:10px;font-size:.9rem"></p>
-</div>
+    <header>
+        <h1>yousef-gaming</h1>
+        <div class="stats">
+            <div>المسافة: <span id="score">0</span></div>
+            <div>أعلى رقم: <span id="high-score">0</span></div>
+        </div>
+    </header>
 
-<div id="s2" class="scr">
-<p>أنت داخل الغرفة رقم:</p>
-<div id="codeOut" style="font-size:2.5rem;color:#fbbf24;font-weight:bold;margin:15px 0;border:2px dashed #fbbf24;padding:10px;border-radius:12px">2121</div>
-<p style="color:#38bdf8">⏳ في انتظار دخول صديقك بنفس الرقم...</p>
-</div>
+    <div id="game-container">
+        <canvas id="gameCanvas" width="700" height="320"></canvas>
+        
+        <div id="overlay">
+            <h2 id="overlay-title">القفز النيون ⚡</h2>
+            <p id="overlay-desc">اقفز فوق الأشواك الحمراء 🔺 واجمع الجواهر 💎<br>يمكنك الضغط مرتين للقيام بـ <strong>قفزة مزدوجة</strong> في الهواء!</p>
+            <button id="start-btn">انطلق الآن</button>
+        </div>
+    </div>
 
-<div id="s3" class="scr">
-<div class="scores">
-<span style="color:#38bdf8">أنت: <span id="sc1">0</span></span>
-<span style="color:#f43f5e">صديقك: <span id="sc2">0</span></span>
-</div>
-<div class="bomb" id="bIcon">💣</div>
-<div id="turn" style="font-weight:bold;font-size:1.1rem">القنبلة معك!</div>
-<div class="letter">ابدأ بحرف: <span id="reqL">م</span></div>
-<div class="timer">الوقت: <span id="tLeft">9</span> ثوانٍ</div>
-<div id="inBox">
-<input type="text" id="wIn" placeholder="اكتب الكلمة بسرعة..." style="font-size:1rem">
-<button class="btn" id="sendBtn">🔥 مرّر القنبلة!</button>
-</div>
-<p id="err" style="color:#f87171;font-size:.85rem;margin-top:6px"></p>
-<p id="lastW" style="color:#94a3b8;font-size:.85rem;margin-top:8px">آخر كلمة: لا يوجد</p>
-<button class="btn btn2" id="reBtn" style="display:none">🔄 جولة جديدة</button>
-</div>
-</div>
+    <div class="controls-hint">التحكم: مسطرة المسافة (Space) أو السهم للأعلى ⬆️ أو النقر/اللمس على الشاشة</div>
 
-<script>
-const L=['أ','ب','ت','ج','ح','خ','د','ر','ز','س','ش','ص','ط','ع','غ','ف','ق','ك','ل','م','ن','ه','و','ي'];
-const me='u'+Math.floor(Math.random()*999999);
-let ch='',host=false,turn=false,curL='م',t=9,maxT=9,tmr=null,used=[],sc1=0,sc2=0,over=false,seen=new Set(),poll=null;
+    <script>
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const scoreEl = document.getElementById('score');
+        const highScoreEl = document.getElementById('high-score');
+        const overlay = document.getElementById('overlay');
+        const overlayTitle = document.getElementById('overlay-title');
+        const overlayDesc = document.getElementById('overlay-desc');
+        const startBtn = document.getElementById('start-btn');
 
-const show=id=>{document.querySelectorAll('.scr').forEach(x=>x.classList.remove('active'));document.getElementById(id).classList.add('active')};
+        let score = 0;
+        let highScore = localStorage.getItem('yousefRunnerHighScore') || 0;
+        highScoreEl.textContent = highScore;
 
-async function post(d){
-  await fetch('https://ntfy.sh,{method:'POST',body:JSON.stringify({...d,s:me,id:Math.random()})});
-}
+        let gameRunning = false;
+        let animationId;
+        let gameSpeed = 6;
+        let frameCount = 0;
 
-document.getElementById('enterBtn').onclick=async()=>{
-  const c=document.getElementById('codeIn').value.trim();
-  if(!c)return;
-  ch='yg_room_'+c;
-  document.getElementById('codeOut').textContent=c;
-  show('s2');
-  await post({t:'hi'});
-  poll=setInterval(check,1000);
-};
+        const groundY = 265;
 
-async function check(){
-  try{
-    const r=await fetch('https://ntfy.sh+'/json?poll=1&since=30s');
-    const txt=await r.text();
-    txt.trim().split('\n').forEach(line=>{
-      if(!line)return;
-      const o=JSON.parse(line);
-      if(!o.message)return;
-      const d=JSON.parse(o.message);
-      if(seen.has(d.id)||d.s===me)return;
-      seen.add(d.id);
+        // إعدادات اللاعب
+        const player = {
+            x: 80,
+            y: groundY - 36,
+            size: 36,
+            dy: 0,
+            gravity: 0.65,
+            jumpForce: -12,
+            jumpsLeft: 2,
+            rotation: 0
+        };
 
-      if(d.t==='hi'){
-        post({t:'ok'});
-        if(me>d.s){host=true;show('s3');newRound();}
-      }else if(d.t==='ok'&&me>d.s){
-        host=true;show('s3');newRound();
-      }else if(d.t==='go'){
-        host=false;show('s3');setup(d.l,d.hs);
-      }else if(d.t==='pass'){
-        used.push(d.w);document.getElementById('lastW').textContent='كتب صديقك: '+d.w;
-        curL=d.nl;maxT=d.nt;turn=true;ui();startT();
-      }else if(d.t==='boom'){
-        boom(true);
-      }
-    });
-  }catch(e){}
-}
+        let obstacles = [];
+        let gems = [];
+        let particles = [];
 
-const rnd=()=>L[Math.floor(Math.random()*L.length)];
+        function jump() {
+            if (!gameRunning) return;
+            if (player.jumpsLeft > 0) {
+                player.dy = player.jumpForce;
+                player.jumpsLeft--;
+                createParticles(player.x + player.size / 2, player.y + player.size, '#39ff14', 8);
+            }
+        }
 
-function newRound(){
-  const l=rnd(),hs=Math.random()>0.5;
-  post({t:'go',l,hs});setup(l,hs);
-}
+        // التحكم بالكيبورد والماوس واللمس
+        document.addEventListener('keydown', (e) => {
+            if (e.code === 'Space' || e.key === 'ArrowUp' || e.key === 'w') {
+                e.preventDefault();
+                jump();
+            }
+        });
 
-function setup(l,hs){
-  over=false;used=[];maxT=9;curL=l;turn=host?hs:!hs;
-  document.getElementById('reBtn').style.display='none';
-  document.getElementById('bIcon').textContent='💣';
-  document.getElementById('lastW').textContent='آخر كلمة: لا يوجد';
-  ui();startT();
-}
+        canvas.addEventListener('mousedown', jump);
+        canvas.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            jump();
+        }, { passive: false });
 
-function ui(){
-  document.getElementById('reqL').textContent=curL;
-  document.getElementById('turn').textContent=turn?'😱 القنبلة معك! اكتب بسرعة':'⏳ القنبلة مع صديقك...';
-  document.getElementById('turn').style.color=turn?'#fbbf24':'#38bdf8';
-  document.getElementById('inBox').style.display=turn?'block':'none';
-  if(turn){document.getElementById('wIn').value='';document.getElementById('wIn').focus();}
-}
+        function createParticles(x, y, color, count) {
+            for (let i = 0; i < count; i++) {
+                particles.push({
+                    x: x,
+                    y: y,
+                    vx: (Math.random() - 0.5) * 6,
+                    vy: (Math.random() - 0.5) * 6,
+                    alpha: 1,
+                    color: color
+                });
+            }
+        }
 
-function startT(){
-  clearInterval(tmr);t=Math.max(4,Math.floor(maxT));
-  document.getElementById('tLeft').textContent=t;
-  tmr=setInterval(()=>{
-    t--;document.getElementById('tLeft').textContent=t;
-    if(t<=0){clearInterval(tmr);if(turn){post({t:'boom'});boom(false);}}
-  },1000);
-}
+        function spawnObstacle() {
+            const isDouble = Math.random() < 0.35 && score > 150;
+            const width = isDouble ? 54 : 28;
+            const height = Math.random() * 15 + 32;
+            obstacles.push({
+                x: canvas.width + 20,
+                y: groundY - height,
+                width: width,
+                height: height,
+                isDouble: isDouble
+            });
 
-document.getElementById('sendBtn').onclick=()=>{
-  if(!turn||over)return;
-  const w=document.getElementById('wIn').value.trim(),err=document.getElementById('err');
-  if(w.length<2){err.textContent='اكتب كلمة من حرفين على الأقل!';return;}
-  if(w[0].replace(/[أإآ]/g,'أ')!==curL.replace(/[أإآ]/g,'أ')){err.textContent='ابدأ بحرف ('+curL+')!';return;}
-  if(used.includes(w)){err.textContent='الكلمة مكررة!';return;}
-  err.textContent='';used.push(w);maxT=Math.max(4,maxT-0.4);
-  const nl=rnd();post({t:'pass',w,nl,nt:maxT});
-  document.getElementById('lastW').textContent='آخر كلمة: '+w;
-  curL=nl;turn=false;ui();startT();
-};
+            // فرصة لظهور جوهرة فوق العائق
+            if (Math.random() < 0.5) {
+                gems.push({
+                    x: canvas.width + 20 + width / 2,
+                    y: groundY - height - 45,
+                    radius: 9
+                });
+            }
+        }
 
-function boom(win){
-  clearInterval(tmr);over=true;
-  document.getElementById('bIcon').textContent='💥';
-  document.getElementById('inBox').style.display='none';
-  if(win){sc1++;document.getElementById('sc1').textContent=sc1;document.getElementById('turn').textContent='🏆 فزت بالجولة!';}
-  else{sc2++;document.getElementById('sc2').textContent=sc2;document.getElementById('turn').textContent='💀 انفجرت فيك!';}
-  document.getElementById('reBtn').style.display='block';
-}
+        function drawGround() {
+            ctx.save();
+            ctx.strokeStyle = '#39ff14';
+            ctx.lineWidth = 3;
+            ctx.shadowBlur = 10;
+            ctx.shadowColor = '#39ff14';
+            ctx.beginPath();
+            ctx.moveTo(0, groundY);
+            ctx.lineTo(canvas.width, groundY);
+            ctx.stroke();
+            ctx.restore();
+        }
 
-document.getElementById('reBtn').onclick=newRound;
-</script>
+        function drawPlayer() {
+            ctx.save();
+            ctx.translate(player.x + player.size / 2, player.y + player.size / 2);
+            
+            // تدوير المكعب أثناء القفز في الهواء
+            if (player.y < groundY - player.size) {
+                player.rotation += 0.12;
+            } else {
+                player.rotation = 0;
+            }
+            ctx.rotate(player.rotation);
+
+            ctx.fillStyle = '#39ff14';
+            ctx.shadowBlur = 15;
+            ctx.shadowColor = '#39ff14';
+            ctx.fillRect(-player.size / 2, -player.size / 2, player.size, player.size);
+
+            // تفاصيل داخل المكعب
+            ctx.fillStyle = '#090a0f';
+            ctx.fillRect(-player.size / 4, -player.size / 4, player.size / 2, player.size / 2);
+            ctx.restore();
+        }
+
+        function updateObstacles() {
+            if (frameCount % Math.max(55, Math.floor(110 - gameSpeed * 4)) === 0) {
+                if (Math.random() < 0.8) spawnObstacle();
+            }
+
+            for (let i = obstacles.length - 1; i >= 0; i--) {
+                let obs = obstacles[i];
+                obs.x -= gameSpeed;
+
+                // رسم الأشواك (مثلثات حمراء)
+                ctx.save();
+                ctx.fillStyle = '#ff0055';
+                ctx.shadowBlur = 12;
+                ctx.shadowColor = '#ff0055';
+
+                if (obs.isDouble) {
+                    const halfW = obs.width / 2;
+                    drawSpike(obs.x, obs.y, halfW, obs.height);
+                    drawSpike(obs.x + halfW, obs.y, halfW, obs.height);
+                } else {
+                    drawSpike(obs.x, obs.y, obs.width, obs.height);
+                }
+                ctx.restore();
+
+                // فحص التصادم (مع هامش بسيط لراحة اللاعب)
+                const pad = 6;
+                if (
+                    player.x + pad < obs.x + obs.width - pad &&
+                    player.x + player.size - pad > obs.x + pad &&
+                    player.y + pad < obs.y + obs.height &&
+                    player.y + player.size - pad > obs.y + pad
+                ) {
+                    createParticles(player.x + player.size / 2, player.y + player.size / 2, '#ff0055', 20);
+                    gameOver();
+                    return;
+                }
+
+                if (obs.x + obs.width < 0) {
+                    obstacles.splice(i, 1);
+                }
+            }
+        }
+
+        function drawSpike(x, y, w, h) {
+            ctx.beginPath();
+            ctx.moveTo(x + w / 2, y);
+            ctx.lineTo(x + w, y + h);
+            ctx.lineTo(x, y + h);
+            ctx.closePath();
+            ctx.fill();
+        }
+
+                function updateGems() {
+            for (let i = gems.length - 1; i >= 0; i--) {
+                let g = gems[i];
+                g.x -= gameSpeed;
+
+                ctx.save();
+                ctx.fillStyle = '#00f0ff';
+                ctx.shadowBlur = 12;
+                ctx.shadowColor = '#00f0ff';
+                ctx.beginPath();
+                ctx.moveTo(g.x, g.y - g.radius);
+                ctx.lineTo(g.x + g.radius, g.y);
+                ctx.lineTo(g.x, g.y + g.radius);
+                ctx.lineTo(g.x - g.radius, g.y);
+                ctx.closePath();
+                ctx.fill();
+                ctx.restore();
+
+                // جمع الجوهرة
+                const dist = Math.hypot((player.x + player.size / 2) - g.x, (player.y + player.size / 2) - g.y);
+                if (dist < player.size / 2 + g.radius + 5) {
+                    score += 50;
+                    createParticles(g.x, g.y, '#00f0ff', 10);
+                    gems.splice(i, 1);
+                } else if (g.x < -20) {
+                    gems.splice(i, 1);
+                }
+            }
+        }
+
+        function updateParticles() {
+            for (let i = particles.length - 1; i >= 0; i--) {
+                let p = particles[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                p.alpha -= 0.04;
+                if (p.alpha <= 0) {
+                    particles.splice(i, 1);
+                } else {
+                    ctx.save();
+                    ctx.globalAlpha = p.alpha;
+                    ctx.fillStyle = p.color;
+                    ctx.fillRect(p.x, p.y, 4, 4);
+                    ctx.restore();
+                }
+            }
+        }
+
+        function update() {
+            if (!gameRunning) return;
+
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            frameCount++;
+
+            // زيادة النقاط والسرعة تدريجياً
+            if (frameCount % 5 === 0) {
+                score++;
+                scoreEl.textContent = score;
+                if (score % 150 === 0 && gameSpeed < 13) {
+                    gameSpeed += 0.4;
+                }
+            }
+
+            // فيزياء الجاذبية والقفز
+            player.dy += player.gravity;
+            player.y += player.dy;
+
+            if (player.y >= groundY - player.size) {
+                player.y = groundY - player.size;
+                player.dy = 0;
+                player.jumpsLeft = 2; // إعادة شحن القفز المزدوج عند لمس الأرض
+            }
+
+            drawGround();
+            drawPlayer();
+            updateObstacles();
+            updateGems();
+            updateParticles();
+
+            animationId = requestAnimationFrame(update);
+        }
+
+        function startGame() {
+            score = 0;
+            gameSpeed = 6;
+            frameCount = 0;
+            obstacles = [];
+            gems = [];
+            particles = [];
+            player.y = groundY - player.size;
+            player.dy = 0;
+            player.jumpsLeft = 2;
+            scoreEl.textContent = score;
+            overlay.style.display = 'none';
+            gameRunning = true;
+            update();
+        }
+
+        function gameOver() {
+            gameRunning = false;
+            cancelAnimationFrame(animationId);
+
+            if (score > highScore) {
+                highScore = score;
+                localStorage.setItem('yousefRunnerHighScore', highScore);
+                highScoreEl.textContent = highScore;
+            }
+
+            overlayTitle.textContent = 'اصطدمت بالشوكة! 💥';
+            overlayDesc.innerHTML = `قطعت مسافة <strong>${score}</strong> نقطة!<br>اضغط لإعادة المحاولة وتحطيم الرقم القياسي`;
+            startBtn.textContent = 'العب مرة أخرى';
+            overlay.style.display = 'flex';
+        }
+
+        startBtn.addEventListener('click', startGame);
+    </script>
 </body>
 </html>
+
