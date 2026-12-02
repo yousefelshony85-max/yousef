@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>yosef-game | تحدي الأصدقاء</title>
+    <style>
+        :root {
+            --primary: #6366f1;
+            --secondary: #ec4899;
+            --bg: #0f172a;
+            --card: #1e293b;
+            --text: #f8fafc;
+            --success: #10b981;
+            --danger: #ef4444;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; }
+        body {
+            background: linear-gradient(135deg, #0f172a, #1e1b4b);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 15px;
+        }
+        .container {
+            width: 100%;
+            max-width: 500px;
+            background-color: var(--card);
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.5);
+            border: 1px solid #334155;
+        }
+        .logo { text-align: center; margin-bottom: 20px; }
+        .logo h1 {
+            font-size: 2rem;
+            background: linear-gradient(to right, #818cf8, #f472b6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .logo p { color: #94a3b8; font-size: 0.9rem; margin-top: 5px; }
+        .screen { display: none; animation: fadeIn 0.3s ease; }
+        .screen.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+        
+        input[type="text"] {
+            width: 100%;
+            padding: 14px;
+            border-radius: 12px;
+            border: 2px solid #334155;
+            background-color: #0f172a;
+            color: white;
+            font-size: 1rem;
+            margin-bottom: 15px;
+            outline: none;
+        }
+        input[type="text"]:focus { border-color: var(--primary); }
+
+        .q-select-list {
+            max-height: 300px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 15px;
+            padding-left: 5px;
+        }
+        .q-select-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: #0f172a;
+            padding: 12px;
+            border-radius: 10px;
+            border: 1px solid #334155;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+        .q-select-item input { width: 18px; height: 18px; accent-color: var(--primary); cursor: pointer; }
+
+        .btn {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: bold;
+            color: white;
+            cursor: pointer;
+            margin-top: 8px;
+            transition: 0.2s;
+        }
+        .btn-primary { background: linear-gradient(135deg, var(--primary), var(--secondary)); }
+        .btn-success { background-color: var(--success); }
+        .btn:hover { opacity: 0.9; }
+
+        .badge {
+            display: inline-block;
+            padding: 5px 12px;
+            background: rgba(99, 102, 241, 0.2);
+            color: #818cf8;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: bold;
+            margin-bottom: 12px;
+        }
+        .question-text { font-size: 1.2rem; margin-bottom: 18px; line-height: 1.5; }
+        .options-grid { display: flex; flex-direction: column; gap: 10px; }
+        .option-btn {
+            padding: 14px;
+            background-color: #0f172a;
+            border: 2px solid #334155;
+            border-radius: 12px;
+            color: white;
+            font-size: 1rem;
+            cursor: pointer;
+            text-align: right;
+            transition: 0.2s;
+        }
+        .option-btn:hover { border-color: var(--primary); }
+        .option-btn.correct { background-color: var(--success); border-color: var(--success); }
+        .option-btn.wrong { background-color: var(--danger); border-color: var(--danger); }
+
+        .share-box {
+            background: #0f172a;
+            padding: 12px;
+            border-radius: 12px;
+            border: 1px dashed #6366f1;
+            margin: 15px 0;
+            word-break: break-all;
+            font-size: 0.8rem;
+            color: #38bdf8;
+            direction: ltr;
+            text-align: left;
+            max-height: 100px;
+            overflow-y: auto;
+        }
+        .score-circle {
+            width: 110px;
+            height: 110px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            font-weight: bold;
+            margin: 0 auto 15px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="logo">
+        <h1>🎮 yosef-game</h1>
+        <p id="subTitle">اكتب اسمك، اختر أسئلتك، واختبر أصدقاءك!</p>
+    </div>
+
+    <!-- 1. شاشة إدخال الاسم واختيار الأسئلة -->
+    <div id="setupScreen" class="screen active">
+        <label style="display:block; margin-bottom:6px; color:#cbd5e1;">1️⃣ اكتب اسمك ليظهر لأصدقائك:</label>
+        <input type="text" id="playerNameInput" placeholder="اكتب اسمك هنا (مثال: يوسف)...">
+
+        <label style="display:block; margin-bottom:6px; color:#cbd5e1;">2️⃣ اختر الأسئلة التي تريدها (3 أسئلة على الأقل):</label>
+        <div class="q-select-list" id="questionCheckboxes"></div>
+
+        <button class="btn btn-primary" onclick="startAnswering()">التالي: أجب عن نفسك ⬅️</button>
+    </div>
+
+    <!-- 2. شاشة الأسئلة (للمنشئ وللصديق) -->
+    <div id="quizScreen" class="screen">
+        <div class="badge" id="modeBadge">أجب عن نفسك</div>
+        <div style="color:#94a3b8; font-size:0.85rem; margin-bottom:8px;" id="progressText">سؤال 1</div>
+        <div class="question-text" id="questionText"></div>
+        <div class="options-grid" id="optionsContainer"></div>
+    </div>
+
+    <!-- 3. شاشة مشاركة الرابط -->
+    <div id="shareScreen" class="screen">
+        <h2 style="text-align:center; margin-bottom:10px;">🎉 رابط التحدي جاهز!</h2>
+        <p style="text-align:center; color:#cbd5e1; font-size:0.9rem;">
+            أرسل هذا الرابط لأصدقائك لترى من سيعرف إجاباتك الصحيحة!
+        </p>
+        <div class="share-box" id="shareLinkBox"></div>
+        <button class="btn btn-success" onclick="copyLink()">📋 نسخ الرابط وإرساله</button>
+        <button class="btn btn-primary" onclick="testMyLink()">👀 جرب الرابط بنفسك</button>
+    </div>
+
+    <!-- 4. شاشة النتيجة للصديق -->
+    <div id="resultScreen" class="screen" style="text-align:center;">
+        <div class="score-circle" id="finalScore">0/0</div>
+        <h2 id="resultTitle" style="margin-bottom:10px;">رائع!</h2>
+        <p id="resultDesc" style="color:#cbd5e1; margin-bottom:20px;"></p>
+        <button class="btn btn-primary" onclick="resetToCreate()">✨ اصنع تحديك الخاص الآن وأرسله لأصدقائك!</button>
+    </div>
+</div>
+
+<script>
+    // بنك الأسئلة (يتم استبدال {name} باسم اللاعب تلقائياً)
+    const questionBank = [
+        { q: "ما هو أكثر شيء يحبه {name} في وقت فراغه؟", options: ["البرمجة والتقنية", "الخروج مع الأصدقاء", "النوم والراحة", "لعب كرة القدم"] },
+        { q: "ما هو مشروب {name} المفضل؟", options: ["القهوة", "الشاي", "العصائر الطبيعية", "المشروبات الغازية"] },
+        { q: "أي فصل من فصول السنة يفضله {name}؟", options: ["الشتاء", "الصيف", "الربيع", "الخريف"] },
+        { q: "ما هي وجبة {name} المفضلة؟", options: ["البيتزا والبرجر", "المشويات", "المكرونة", "الأكل البيتي"] },
+        { q: "كيف يتصرف {name} عندما يغضب؟", options: ["يلتزم الصمت", "يعبر فوراً عن غضبه", "ينام لينسى", "يخرج ليتمشى"] },
+        { q: "ما هو نوع الأفلام أو المسلسلات المفضل لدى {name}؟", options: ["الأكشن والإثارة", "الكوميديا", "الخيال العلمي", "الأنمي"] },
+        { q: "ما هي المادة الدراسية الأقرب لقلب {name}؟", options: ["الرياضيات والفيزياء", "الكمبيوتر والبرمجة", "اللغات", "لا يحب الدراسة!"] },
+        { q: "لو ربح {name} مليون دولار، ما أول شيء سيفعله؟", options: ["يسافر حول العالم", "يشتري سيارة أحلامه", "يبدأ مشروعاً تجارياً", "يساعد عائلته وأصدقاءه"] }
+    ];
+
+    let playerName = "";
+    let selectedIndices = [];
+    let creatorAnswers = [];
+    let currentStep = 0;
+    let friendScore = 0;
+    let isFriendMode = false;
+    let canClick = true;
+
+    // دوال تشفير وفك تشفير تدعم اللغة العربية في الروابط
+    function encodeData(obj) {
+        return btoa(encodeURIComponent(JSON.stringify(obj)));
+    }
+    function decodeData(str) {
+        return JSON.parse(decodeURIComponent(atob(str)));
+    }
+
+    function init() {
+        const params = new URLSearchParams(window.location.search);
+        const challengeData = params.get('c');
+
+        if (challengeData) {
+            try {
+                const parsed = decodeData(challengeData);
+                if (parsed.n && Array.isArray(parsed.q) && Array.isArray(parsed.a)) {
+                    isFriendMode = true;
+                    playerName = parsed.n;
+                    selectedIndices = parsed.q;
+                    creatorAnswers = parsed.a;
+
+                    document.getElementById('subTitle').textContent = `تحدي الصداقة: كم تعرف عن ${playerName}؟`;
+                    document.getElementById('modeBadge').textContent = `🔥 خمن إجابات ${playerName}`;
+                    document.getElementById('modeBadge').style.background = "rgba(236, 72, 153, 0.2)";
+                    document.getElementById('modeBadge').style.color = "#f472b6";
+
+                    showScreen('quizScreen');
+                    renderQuestion();
+                    return;
+                }
+            } catch (e) { console.error("رابط غير صالح"); }
+        }
+
+        // عرض قائمة الأسئلة للاختيار منها
+        const list = document.getElementById('questionCheckboxes');
+        list.innerHTML = '';
+        questionBank.forEach((item, index) => {
+            const label = document.createElement('label');
+            label.className = 'q-select-item';
+            label.innerHTML = `
+                <input type="checkbox" value="${index}" ${index < 5 ? 'checked' : ''}>
+                <span>${item.q.replace('{name}', 'أنت')}</span>
+            `;
+            list.appendChild(label);
+        });
+    }
+
+    function showScreen(id) {
+        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+    }
+
+    function startAnswering() {
+        playerName = document.getElementById('playerNameInput').value.trim();
+        if (!playerName) {
+            alert("من فضلك اكتب اسمك أولاً!");
+            return;
+        }
+
+        const checked = document.querySelectorAll('#questionCheckboxes input:checked');
+        if (checked.length < 3) {
+            alert("اختر 3 أسئلة على الأقل!");
+            return;
+        }
+
+        selectedIndices = Array.from(checked).map(cb => parseInt(cb.value));
+        creatorAnswers = [];
+        currentStep = 0;
+
+        document.getElementById('modeBadge').textContent = `الخطوة 2: أجب عن نفسك يا ${playerName}`;
+        showScreen('quizScreen');
+        renderQuestion();
+    }
+
+    function renderQuestion() {
+        canClick = true;
+        const qIndex = selectedIndices[currentStep];
+        const qObj = questionBank[qIndex];
+
+        document.getElementById('progressText').textContent = `سؤال ${currentStep + 1} من ${selectedIndices.length}`;
+        document.getElementById('questionText').textContent = qObj.q.replace('{name}', playerName);
+
+        const container = document.getElementById('optionsContainer');
+        container.innerHTML = '';
+
+        qObj.options.forEach((opt, idx) => {
+            const btn = document.createElement('button');
+            btn.className = 'option-btn';
+            btn.textContent = opt;
+            btn.onclick = () => handleAnswer(idx, btn);
+            container.appendChild(btn);
+        });
+    }
+
+    function handleAnswer(selectedIdx, btnElement) {
+        if (!canClick) return;
+        canClick = false;
+
+        if (!isFriendMode) {
+            btnElement.classList.add('correct');
+            creatorAnswers.push(selectedIdx);
+
+            setTimeout(() => {
+                currentStep++;
+                if (currentStep < selectedIndices.length) {
+                    renderQuestion();
+                } else {
+                    generateShareLink();
+                }
+            }, 350);
+        } else {
+            const correctIdx = creatorAnswers[currentStep];
+            const allBtns = document.querySelectorAll('.option-btn');
+
+            if (selectedIdx === correctIdx) {
+                btnElement.classList.add('correct');
+                friendScore++;
+            } else {
+                btnElement.classList.add('wrong');
+                allBtns[correctIdx].classList.add('correct');
+            }
+
+            setTimeout(() => {
+                currentStep++;
+                if (currentStep < selectedIndices.length) {
+                    renderQuestion();
+                } else {
+                    showFriendResult();
+                }
+            }, 1000);
+        }
+    }
+
+    function generateShareLink() {
+        showScreen('shareScreen');
+        const payload = { n: playerName, q: selectedIndices, a: creatorAnswers };
+        const encoded = encodeData(payload);
+        const baseUrl = window.location.href.split('?')[0];
+        document.getElementById('shareLinkBox').textContent = `${baseUrl}?c=${encoded}`;
+    }
+
+    function copyLink() {
+        const link = document.getElementById('shareLinkBox').textContent;
+        navigator.clipboard.writeText(link).then(() => {
+            alert("✅ تم نسخ الرابط! أرسله لصديقك الآن.");
+        });
+    }
+
+    function testMyLink() {
+        window.location.href = document.getElementById('shareLinkBox').textContent;
+    }
+
+    function showFriendResult() {
+        showScreen('resultScreen');
+        const total = selectedIndices.length;
+        document.getElementById('finalScore').textContent = `${friendScore}/${total}`;
+        
+        const pct = (friendScore / total) * 100;
+        const title = document.getElementById('resultTitle');
+        const desc = document.getElementById('resultDesc');
+
+        if (pct === 100) {
+            title.textContent = "🏆 صديق العمر الحقيقي!";
+            desc.textContent = `مذهل! أجبت على كل الأسئلة صح، أنت تعرف ${playerName} معرفة تامة!`;
+        } else if (pct >= 50) {
+            title.textContent = "👏 صديق مقرب جداً!";
+            desc.textContent = `حصلت على ${friendScore} من ${total}، معرفة ممتازة بـ ${playerName}!`;
+        } else {
+            title.textContent = "😅 محتاجين تقعدوا مع بعض أكتر!";
+            desc.textContent = `حصلت على ${friendScore} من ${total} فقط، يبدو أنك لا تعرف ${playerName} جيداً!`;
+        }
+    }
+
+    function resetToCreate() {
+        window.location.href = window.location.href.split('?')[0];
+    }
+
+    init();
+</script>
+</body>
+</html>
