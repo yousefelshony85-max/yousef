@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>yousef-gaming | القنبلة الموقوتة</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:sans-serif}
+body{background:#0f172a;color:#fff;min-height:100vh;display:flex;justify-content:center;align-items:center;padding:15px}
+.box{width:100%;max-width:420px;background:#1e293b;border-radius:20px;padding:24px;text-align:center;border:1px solid #334155}
+h1{color:#fbbf24;margin-bottom:6px;font-size:1.8rem}
+.scr{display:none}.scr.active{display:block}
+input{width:100%;padding:14px;border-radius:12px;border:2px solid #475569;background:#0f172a;color:#fff;font-size:1.3rem;text-align:center;margin:12px 0;font-weight:bold}
+.btn{width:100%;padding:15px;border:none;border-radius:12px;font-size:1.1rem;font-weight:bold;color:#fff;background:linear-gradient(135deg,#dc2626,#f59e0b);cursor:pointer}
+.btn2{background:#334155;margin-top:8px}
+.bomb{font-size:4.5rem;margin:15px 0}
+.letter{font-size:2rem;color:#fbbf24;font-weight:bold;margin:10px 0}
+.timer{font-size:1.4rem;color:#f87171;font-weight:bold}
+.scores{display:flex;justify-content:space-between;background:#0f172a;padding:10px 16px;border-radius:10px;font-weight:bold}
+</style>
+</head>
+<body>
+<div class="box">
+<h1>💣 yousef-gaming</h1>
+<p style="color:#94a3b8;font-size:.85rem;margin-bottom:15px">تحدي القنبلة الموقوتة أونلاين</p>
+
+<div id="s1" class="scr active">
+<p>اكتب رقم الغرفة المشترك (مثل <b>2121</b>):</p>
+<input type="number" id="codeIn" value="2121">
+<button class="btn" id="enterBtn">🚀 دخول الغرفة الآن</button>
+<p id="msg" style="color:#fbbf24;margin-top:10px;font-size:.9rem"></p>
+</div>
+
+<div id="s2" class="scr">
+<p>أنت داخل الغرفة رقم:</p>
+<div id="codeOut" style="font-size:2.5rem;color:#fbbf24;font-weight:bold;margin:15px 0;border:2px dashed #fbbf24;padding:10px;border-radius:12px">2121</div>
+<p style="color:#38bdf8">⏳ في انتظار دخول صديقك بنفس الرقم...</p>
+</div>
+
+<div id="s3" class="scr">
+<div class="scores">
+<span style="color:#38bdf8">أنت: <span id="sc1">0</span></span>
+<span style="color:#f43f5e">صديقك: <span id="sc2">0</span></span>
+</div>
+<div class="bomb" id="bIcon">💣</div>
+<div id="turn" style="font-weight:bold;font-size:1.1rem">القنبلة معك!</div>
+<div class="letter">ابدأ بحرف: <span id="reqL">م</span></div>
+<div class="timer">الوقت: <span id="tLeft">9</span> ثوانٍ</div>
+<div id="inBox">
+<input type="text" id="wIn" placeholder="اكتب الكلمة بسرعة..." style="font-size:1rem">
+<button class="btn" id="sendBtn">🔥 مرّر القنبلة!</button>
+</div>
+<p id="err" style="color:#f87171;font-size:.85rem;margin-top:6px"></p>
+<p id="lastW" style="color:#94a3b8;font-size:.85rem;margin-top:8px">آخر كلمة: لا يوجد</p>
+<button class="btn btn2" id="reBtn" style="display:none">🔄 جولة جديدة</button>
+</div>
+</div>
+
+<script>
+const L=['أ','ب','ت','ج','ح','خ','د','ر','ز','س','ش','ص','ط','ع','غ','ف','ق','ك','ل','م','ن','ه','و','ي'];
+const me='u'+Math.floor(Math.random()*999999);
+let ch='',host=false,turn=false,curL='م',t=9,maxT=9,tmr=null,used=[],sc1=0,sc2=0,over=false,seen=new Set(),poll=null;
+
+const show=id=>{document.querySelectorAll('.scr').forEach(x=>x.classList.remove('active'));document.getElementById(id).classList.add('active')};
+
+async function post(d){
+  await fetch('https://ntfy.sh,{method:'POST',body:JSON.stringify({...d,s:me,id:Math.random()})});
+}
+
+document.getElementById('enterBtn').onclick=async()=>{
+  const c=document.getElementById('codeIn').value.trim();
+  if(!c)return;
+  ch='yg_room_'+c;
+  document.getElementById('codeOut').textContent=c;
+  show('s2');
+  await post({t:'hi'});
+  poll=setInterval(check,1000);
+};
+
+async function check(){
+  try{
+    const r=await fetch('https://ntfy.sh+'/json?poll=1&since=30s');
+    const txt=await r.text();
+    txt.trim().split('\n').forEach(line=>{
+      if(!line)return;
+      const o=JSON.parse(line);
+      if(!o.message)return;
+      const d=JSON.parse(o.message);
+      if(seen.has(d.id)||d.s===me)return;
+      seen.add(d.id);
+
+      if(d.t==='hi'){
+        post({t:'ok'});
+        if(me>d.s){host=true;show('s3');newRound();}
+      }else if(d.t==='ok'&&me>d.s){
+        host=true;show('s3');newRound();
+      }else if(d.t==='go'){
+        host=false;show('s3');setup(d.l,d.hs);
+      }else if(d.t==='pass'){
+        used.push(d.w);document.getElementById('lastW').textContent='كتب صديقك: '+d.w;
+        curL=d.nl;maxT=d.nt;turn=true;ui();startT();
+      }else if(d.t==='boom'){
+        boom(true);
+      }
+    });
+  }catch(e){}
+}
+
+const rnd=()=>L[Math.floor(Math.random()*L.length)];
+
+function newRound(){
+  const l=rnd(),hs=Math.random()>0.5;
+  post({t:'go',l,hs});setup(l,hs);
+}
+
+function setup(l,hs){
+  over=false;used=[];maxT=9;curL=l;turn=host?hs:!hs;
+  document.getElementById('reBtn').style.display='none';
+  document.getElementById('bIcon').textContent='💣';
+  document.getElementById('lastW').textContent='آخر كلمة: لا يوجد';
+  ui();startT();
+}
+
+function ui(){
+  document.getElementById('reqL').textContent=curL;
+  document.getElementById('turn').textContent=turn?'😱 القنبلة معك! اكتب بسرعة':'⏳ القنبلة مع صديقك...';
+  document.getElementById('turn').style.color=turn?'#fbbf24':'#38bdf8';
+  document.getElementById('inBox').style.display=turn?'block':'none';
+  if(turn){document.getElementById('wIn').value='';document.getElementById('wIn').focus();}
+}
+
+function startT(){
+  clearInterval(tmr);t=Math.max(4,Math.floor(maxT));
+  document.getElementById('tLeft').textContent=t;
+  tmr=setInterval(()=>{
+    t--;document.getElementById('tLeft').textContent=t;
+    if(t<=0){clearInterval(tmr);if(turn){post({t:'boom'});boom(false);}}
+  },1000);
+}
+
+document.getElementById('sendBtn').onclick=()=>{
+  if(!turn||over)return;
+  const w=document.getElementById('wIn').value.trim(),err=document.getElementById('err');
+  if(w.length<2){err.textContent='اكتب كلمة من حرفين على الأقل!';return;}
+  if(w[0].replace(/[أإآ]/g,'أ')!==curL.replace(/[أإآ]/g,'أ')){err.textContent='ابدأ بحرف ('+curL+')!';return;}
+  if(used.includes(w)){err.textContent='الكلمة مكررة!';return;}
+  err.textContent='';used.push(w);maxT=Math.max(4,maxT-0.4);
+  const nl=rnd();post({t:'pass',w,nl,nt:maxT});
+  document.getElementById('lastW').textContent='آخر كلمة: '+w;
+  curL=nl;turn=false;ui();startT();
+};
+
+function boom(win){
+  clearInterval(tmr);over=true;
+  document.getElementById('bIcon').textContent='💥';
+  document.getElementById('inBox').style.display='none';
+  if(win){sc1++;document.getElementById('sc1').textContent=sc1;document.getElementById('turn').textContent='🏆 فزت بالجولة!';}
+  else{sc2++;document.getElementById('sc2').textContent=sc2;document.getElementById('turn').textContent='💀 انفجرت فيك!';}
+  document.getElementById('reBtn').style.display='block';
+}
+
+document.getElementById('reBtn').onclick=newRound;
+</script>
+</body>
+</html>
